@@ -4,6 +4,7 @@
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { McpServer as BaseMcpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from 'zod';
+import { toolOutputObject } from './toolOutput.js';
 
 import { getConfig } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
@@ -275,7 +276,7 @@ export class McpServer {
                 title: tool.schema.title,
                 description: tool.schema.description,
                 inputSchema: z.object(tool.schema.inputSchema),
-                outputSchema: z.object(tool.schema.outputSchema)
+                outputSchema: toolOutputObject(tool.schema.outputSchema)
             },
             async (args: any) => await tool.handler(args)
         );

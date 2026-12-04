@@ -18,7 +18,19 @@ export function createGetLocationDetailsTool(svc: BusinessInfoService) {
                 locationName: z.string().describe('locations/{locationId}'),
                 readMask: z.string().optional().describe('Comma-separated list of fields to return')
             },
-            outputSchema: { name: z.string().optional() }
+            // A Location resource: the fields marketing reads are named, the rest of the resource passes through.
+            outputSchema: {
+                name: z.string().optional(),
+                title: z.string().optional(),
+                languageCode: z.string().optional(),
+                phoneNumbers: z.any().optional(),
+                categories: z.any().optional(),
+                storefrontAddress: z.any().optional(),
+                websiteUri: z.string().optional(),
+                regularHours: z.any().optional(),
+                attributes: z.array(z.any()).optional(),
+                serviceItems: z.array(z.any()).optional()
+            }
         },
         handler: async (args: any): Promise<CallToolResult> => {
             try {
