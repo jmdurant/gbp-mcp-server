@@ -1,0 +1,262 @@
+{
+ "_comment": "Clock-read inventory and allowlist (practice-stack docs/program/packages/CLOCK-AUTHORITY.md). clock: CLINIC | WALL | OWNER (awaiting an owner decision); action: bind (SQL clock function -> bound parameter from the clock helper), helper (read through the clinic clock helper), mark (wall read: add the simclinic-clock: real marker), ddl (column default), none. Reasons starting auto: were classified by keyword rules and are re-reviewed when the read is converted; reviewed: entries were read by hand.",
+ "scan": {
+  "include": [
+   "."
+  ]
+ },
+ "reads": [
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "expires_at: Date.now() + (tokens.expires_in * 1000)",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "expires_in: tokens.expiry_date ? Math.floor((tokens.expiry_date - Date.now()) / 1000) : 3600,",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "expires_at: tokens.expiry_date || (Date.now() + 3600000)",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "return Date.now() < this.tokens.expires_at;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "expires_in: credentials.expiry_date ? Math.floor((credentials.expiry_date - Date.now()) / 1000) : 3600,",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/googleAuth.ts",
+   "kind": "js-date-now",
+   "text": "expires_at: credentials.expiry_date || (Date.now() + 3600000)",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  },
+  {
+   "path": "src/services/mediaService.ts",
+   "kind": "js-date-now",
+   "text": "return { name: `${locationName}/media/mock-${Date.now()}`, mediaFormat: format, sourceUrl, locationAssociation: { category } } as MediaItem;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: unique id or file name, not a time fact"
+  },
+  {
+   "path": "src/services/mediaService.ts",
+   "kind": "js-date-now",
+   "text": "if (this.mockMode) return { resourceName: `${locationName}/media/mock-upload-${Date.now()}` };",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: unique id or file name, not a time fact"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-new-date",
+   "text": "const time = new Date().toISOString().slice(0, 10) + 'T00:00:00Z';",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-new-date",
+   "text": "updateTime: new Date().toISOString()",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-date-now",
+   "text": "replyId: `reply_${Date.now()}`,",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: unique id or file name, not a time fact"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-new-date",
+   "text": "postedAt: new Date().toISOString()",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-date-now",
+   "text": "reviewId: `review_${Date.now()}`,",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: unique id or file name, not a time fact"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-new-date",
+   "text": "createTime: new Date().toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/mockReviewService.ts",
+   "kind": "js-new-date",
+   "text": "updateTime: new Date().toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/postService.ts",
+   "kind": "js-date-now",
+   "text": "return { ...post, name: `${locationName}/localPosts/mock-${Date.now()}`, state: 'LIVE', createTime: new Date().toISOString() } as LocalPost;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: unique id or file name, not a time fact"
+  },
+  {
+   "path": "src/services/postService.ts",
+   "kind": "js-new-date",
+   "text": "return { ...post, name: `${locationName}/localPosts/mock-${Date.now()}`, state: 'LIVE', createTime: new Date().toISOString() } as LocalPost;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/postService.ts",
+   "kind": "js-new-date",
+   "text": "return { ...post, name: postName, updateTime: new Date().toISOString() } as LocalPost;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/postService.ts",
+   "kind": "js-date-now",
+   "text": "createTime: new Date(Date.now() - 86400000).toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/postService.ts",
+   "kind": "js-date-now",
+   "text": "updateTime: new Date(Date.now() - 86400000).toISOString()",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/qaService.ts",
+   "kind": "js-new-date",
+   "text": "return { name: `${questionName}/answers/owner`, text, createTime: new Date().toISOString() } as Answer;",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/qaService.ts",
+   "kind": "js-date-now",
+   "text": "createTime: new Date(Date.now() - 7 * 86400000).toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: mock Google Business Profile response stamp; GBP marketing data is not on the clinic clock and SimClinic does not drive it"
+  },
+  {
+   "path": "src/services/reviewService.ts",
+   "kind": "js-new-date",
+   "text": "const postedAt = responseData.updateTime || new Date().toISOString();",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: stamp of a real outside-service event (WALL evidence); modules take clinic time at receipt (CLOCK-AUTHORITY owner item b)"
+  },
+  {
+   "path": "src/utils/logger.ts",
+   "kind": "js-new-date",
+   "text": "const timestamp = new Date().toISOString();",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: process bookkeeping (session idle time, health/status snapshot, uptime, log or error stamp)"
+  },
+  {
+   "path": "src/utils/mappers.ts",
+   "kind": "js-new-date",
+   "text": "createTime: review.createTime || new Date().toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: stamp of a real outside-service event (WALL evidence); modules take clinic time at receipt (CLOCK-AUTHORITY owner item b)"
+  },
+  {
+   "path": "src/utils/mappers.ts",
+   "kind": "js-new-date",
+   "text": "updateTime: review.updateTime || new Date().toISOString(),",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: stamp of a real outside-service event (WALL evidence); modules take clinic time at receipt (CLOCK-AUTHORITY owner item b)"
+  },
+  {
+   "path": "src/utils/mappers.ts",
+   "kind": "js-new-date",
+   "text": "updateTime: review.reviewReply.updateTime || new Date().toISOString()",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: stamp of a real outside-service event (WALL evidence); modules take clinic time at receipt (CLOCK-AUTHORITY owner item b)"
+  },
+  {
+   "path": "src/utils/oauthAttempt.js",
+   "kind": "js-date-now",
+   "text": "expires_at: tokens.expiry_date || (Date.now() + 3600000)",
+   "count": 1,
+   "clock": "WALL",
+   "action": "none",
+   "reason": "reviewed: token, bearer or cache lifetime on the real clock"
+  }
+ ]
+}

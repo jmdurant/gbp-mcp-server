@@ -1,0 +1,6 @@
+# Fast offline gates for the pre-push hook (see pre-push). Suites are nightly: lines, skipped on push and run by the
+# local nightly on a clean origin checkout (practice-stack cli/nightly-local.py).
+# Clock reads (practice-stack docs/program/packages/CLOCK-AUTHORITY.md): clinic time through the clock helper, wall reads marked.
+gate: python3 .github/clock/clock-check.py
+nightly: npm test
+nightly: python3 -B .github/hooks/test_pre_push.py
