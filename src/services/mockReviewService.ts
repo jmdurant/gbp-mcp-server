@@ -108,6 +108,13 @@ export class MockReviewService implements IReviewService {
 
     private isAuthenticated = false;
 
+    /** A location by either Google resource path, as the live service resolves it (reviewService.resolveLocationPath):
+     * accounts/{a}/locations/{l} or the business-information form locations/{l} that get_location_details returns. */
+    private findLocation(locationName: string): BusinessLocation | undefined {
+        return this.mockLocations.find(loc => loc.name === locationName ||
+            (locationName.startsWith('locations/') && loc.name.endsWith('/' + locationName)));
+    }
+
     private readonly practiceName = mockPracticeName();
 
     constructor() {
@@ -130,7 +137,7 @@ export class MockReviewService implements IReviewService {
         if (!this.checkAuth()) {
             return { success: false, error: 'Authentication required', errorCode: 'MOCK_AUTH_REQUIRED' };
         }
-        if (!this.mockLocations.some(loc => loc.name === locationName)) {
+        if (!this.findLocation(locationName)) {
             return { success: false, error: 'Location not found', errorCode: 'LOCATION_NOT_FOUND' };
         }
         const ratingOrdinal = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 } as const;
@@ -167,7 +174,7 @@ export class MockReviewService implements IReviewService {
         if (!this.checkAuth()) {
             return { success: false, error: 'Authentication required', errorCode: 'MOCK_AUTH_REQUIRED' };
         }
-        if (!this.mockLocations.some(loc => loc.name === locationName)) {
+        if (!this.findLocation(locationName)) {
             return { success: false, error: 'Location not found', errorCode: 'LOCATION_NOT_FOUND' };
         }
         const unreplied = this.mockReviews.filter(r => !r.reviewReply);
@@ -241,7 +248,7 @@ export class MockReviewService implements IReviewService {
             await new Promise(resolve => setTimeout(resolve, 300));
 
             // Validate location exists
-            const locationExists = this.mockLocations.some(loc => loc.name === locationName);
+            const locationExists = this.findLocation(locationName);
             if (!locationExists) {
                 return {
                     success: false,
@@ -294,7 +301,7 @@ export class MockReviewService implements IReviewService {
             await new Promise(resolve => setTimeout(resolve, 500));
 
             // Validate location exists
-            const locationExists = this.mockLocations.some(loc => loc.name === locationName);
+            const locationExists = this.findLocation(locationName);
             if (!locationExists) {
                 return {
                     success: false,
@@ -376,7 +383,7 @@ export class MockReviewService implements IReviewService {
             }
 
             const targetLocation = locationName || this.mockLocations[0].name;
-            const location = this.mockLocations.find(loc => loc.name === targetLocation);
+            const location = this.findLocation(targetLocation);
 
             if (!location) {
                 return {

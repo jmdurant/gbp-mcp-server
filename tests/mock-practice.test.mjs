@@ -31,8 +31,15 @@ test('the configured practice uses its own listing, reviews, and question at bot
     }
     const profile = (await reviews.getBusinessProfile(location.name)).data;
     assert.equal(profile.businessType, 'medical_clinic');
-    const genuine = (await reviews.getUnrepliedReviews(location.name)).data;
-    assert.deepEqual(genuine.map(row => row.starRating), ['FIVE', 'THREE']);
+    // Both resource paths, as the live service resolves them: get_location_details hands back the short form.
+    for (const name of [shortName, location.name]) {
+        const genuine = (await reviews.getUnrepliedReviews(name)).data;
+        assert.deepEqual(genuine.map(row => row.starRating), ['FIVE', 'THREE'], name);
+        assert.equal((await reviews.getReviewStats(name)).success, true, name);
+        assert.equal((await reviews.getReviews(name)).success, true, name);
+        assert.equal((await reviews.getBusinessProfile(name)).data.businessType, 'medical_clinic', name);
+    }
+    assert.equal((await reviews.getUnrepliedReviews('locations/loc456')).success, false);
     assert.equal((await reviews.getUnrepliedReviews('accounts/mock123/locations/loc456')).success, false);
     await assert.rejects(qa.listQuestions('locations/456'), /Unknown mock practice/);
     assert.equal((await insights.searchKeywords(location.name, {})).searchKeywordsCounts[0].searchKeyword, 'clinic registration');
