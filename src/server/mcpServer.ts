@@ -5,6 +5,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { McpServer as BaseMcpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { toolOutputObject } from './toolOutput.js';
+import { guardGbpWrite } from './writeGuard.js';
 
 import { getConfig } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
@@ -207,6 +208,8 @@ export class McpServer {
                 outputSchema: z.object(postReplyTool.schema.outputSchema)
             },
             async (args: any) => {
+                const blocked = guardGbpWrite('post_reply');
+                if (blocked) return blocked;
                 return await postReplyTool.handler(args);
             }
         );
@@ -278,7 +281,11 @@ export class McpServer {
                 inputSchema: z.object(tool.schema.inputSchema),
                 outputSchema: toolOutputObject(tool.schema.outputSchema)
             },
-            async (args: any) => await tool.handler(args)
+            async (args: any) => {
+                const blocked = guardGbpWrite(name);
+                if (blocked) return blocked;
+                return await tool.handler(args);
+            }
         );
     }
     
