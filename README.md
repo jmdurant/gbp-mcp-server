@@ -6,18 +6,18 @@ A Model Context Protocol (MCP) server covering the full Google Business Profile 
 
 ## Features
 
-**28 MCP tools across 6 surfaces.** Mock mode lets you develop against the full tool surface today; live mode requires [GBP API access approval](https://developers.google.com/my-business/content/prereqs) (60+ day waitlist).
+**31 MCP tools across six areas.** Write-enabled sessions expose 17 reads and 14 mutations. Use mock mode for development. Live mode requires [GBP API access approval](https://developers.google.com/my-business/content/prereqs).
 
 Set `GBP_MOCK_PRACTICE_NAME` in mock mode to use a synthetic clinic listing, administrative reviews and a registration question for that practice. The fixture has no public Google Place ID or review URL. Leave it unset to use the sample businesses.
 
-In SimClinic, this server is used by the Marketing role (`role-marketing`) for morning performance digests, review and Q&A triage, and local SEO management, with proposed public replies and posts routed through attending review before publishing.
+Setting `GBP_READ_ONLY`, `GBP_DRY_RUN` or `OPENEMR_MCP_SIMCLINIC_MODE` to true at startup limits discovery to the 17 read and drafting tools. The server also withholds the review prompt that requires publication. Writes remain guarded at execution. In SimClinic, Marketing can submit drafts for attending review. An approved draft stays unpublished.
 
-- **Reviews** (5 tools) — `list_locations`, `get_unreplied_reviews`, `generate_reply` (AI via MCP sampling), `post_reply`, `delete_review_reply`, `get_review_day_stats`
+- **Reviews** (6 tools) — `list_locations`, `get_unreplied_reviews`, `generate_reply` (AI via MCP sampling), `post_reply`, `delete_review_reply`, `get_review_day_stats`
 - **Local Posts** (4 tools) — `get_local_posts`, `create_local_post`, `update_local_post`, `delete_local_post` (STANDARD / EVENT / OFFER / ALERT)
 - **Q&A** (4 tools) — `get_questions`, `upsert_answer`, `delete_answer`, `delete_question` *(beyond InsightfulPipe parity)*
 - **Media** (4 tools) — `get_media`, `create_media`, `start_media_upload`, `delete_media`
 - **Insights** (3 tools) — `get_daily_metrics`, `get_multi_daily_metrics`, `get_search_keywords` (Business Profile Performance API)
-- **Business Info** (7 tools) — `get_location_details`, `get_location_attributes`, `get_available_attributes`, `get_services`, `get_categories`, `get_batch_categories`, `get_verifications`
+- **Business Info** (10 tools) — `get_location_details`, `get_location_attributes`, `get_available_attributes`, `get_services`, `get_categories`, `get_batch_categories`, `get_verifications`, `update_location`, `update_services`, `set_attributes`
 - **OAuth Integration** ✅ — auth across all 7 GBP sub-API hosts (legacy v4, BUSINESS_INFO, QANDA, PERFORMANCE, VERIFICATIONS, ACCOUNT_MGMT, LODGING)
 - **Mock Mode** ✅ — every tool has a mock-mode fallback returning realistic placeholder data
 

@@ -2,10 +2,10 @@
  * Main MCP Server implementation for Google Business Profile Review management
  */
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { McpServer as BaseMcpServer, ServerContext } from "@modelcontextprotocol/server";
+import { McpServer as BaseMcpServer, ServerContext, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { toolOutputObject } from './toolOutput.js';
-import { guardGbpWrite } from './writeGuard.js';
+import { GBP_TOOL_ACCESS, type GbpToolName, guardGbpWrite, isGbpWriteBlocked } from './writeGuard.js';
 
 import { getConfig } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
@@ -154,7 +154,7 @@ export class McpServer {
         
         // List locations tool
         const listLocationsTool = createListLocationsTool(this.reviewService);
-        this.server.registerTool(
+        this.registerTool(
             'list_locations',
             {
                 title: listLocationsTool.schema.title,
@@ -169,7 +169,7 @@ export class McpServer {
         
         // Get reviews tool
         const getUnrepliedReviewsTool = createGetUnRepliedReviewsTool(this.reviewService);
-        this.server.registerTool(
+        this.registerTool(
             'get_unreplied_reviews',
             {
                 title: getUnrepliedReviewsTool.schema.title,
@@ -184,7 +184,7 @@ export class McpServer {
         
         // Generate reply tool
         const generateReplyTool = createGenerateReplyTool(this.llmService);
-        this.server.registerTool(
+        this.registerTool(
             'generate_reply',
             {
                 title: generateReplyTool.schema.title,
@@ -199,7 +199,7 @@ export class McpServer {
         
         // Post reply tool
         const postReplyTool = createPostReplyTool(this.reviewService);
-        this.server.registerTool(
+        this.registerTool(
             'post_reply',
             {
                 title: postReplyTool.schema.title,
@@ -208,15 +208,13 @@ export class McpServer {
                 outputSchema: z.object(postReplyTool.schema.outputSchema)
             },
             async (args: any) => {
-                const blocked = guardGbpWrite('post_reply');
-                if (blocked) return blocked;
                 return await postReplyTool.handler(args);
             }
         );
         
         // Get review day stats tool
         const getReviewDayStatsTool = createGetReviewDayStatsTool(this.reviewService);
-        this.server.registerTool(
+        this.registerTool(
             'get_review_day_stats',
             {
                 title: getReviewDayStatsTool.schema.title,
@@ -264,16 +262,29 @@ export class McpServer {
         this.registerSimpleTool('upsert_answer',   createUpsertAnswerTool(this.qaService));
         this.registerSimpleTool('delete_answer',   createDeleteAnswerTool(this.qaService));
         this.registerSimpleTool('delete_question', createDeleteQuestionTool(this.qaService));
+    }
 
-        logger.debug(`Tools registered successfully (${5 + 1 + 4 + 4 + 3 + 7 + 4} total)`);
+    private registerTool(
+        name: GbpToolName,
+        schema: { title: string; description: string; inputSchema: z.ZodObject; outputSchema: z.ZodType },
+        handler: (args: any, ctx: ServerContext) => Promise<CallToolResult>
+    ): void {
+        const readOnlyHint = GBP_TOOL_ACCESS[name] === 'read';
+        if (!readOnlyHint && isGbpWriteBlocked()) return;
+        this.server.registerTool(name, { ...schema, annotations: { readOnlyHint } }, async (args, ctx) => {
+            // A session can become read-only after discovery.
+            const blocked = guardGbpWrite(name);
+            if (blocked) return blocked;
+            return handler(args, ctx);
+        });
     }
 
     /**
      * Helper for the "extended surface" tools that all expose the same
      * {schema, handler} shape. Cuts ~10 lines of boilerplate per tool.
      */
-    private registerSimpleTool(name: string, tool: { schema: { title: string; description: string; inputSchema: any; outputSchema: any }; handler: (args: any) => Promise<any> }): void {
-        this.server.registerTool(
+    private registerSimpleTool(name: GbpToolName, tool: { schema: { title: string; description: string; inputSchema: any; outputSchema: any }; handler: (args: any) => Promise<any> }): void {
+        this.registerTool(
             name,
             {
                 title: tool.schema.title,
@@ -282,8 +293,6 @@ export class McpServer {
                 outputSchema: toolOutputObject(tool.schema.outputSchema)
             },
             async (args: any) => {
-                const blocked = guardGbpWrite(name);
-                if (blocked) return blocked;
                 return await tool.handler(args);
             }
         );
@@ -462,33 +471,35 @@ export class McpServer {
             }
         );
 
-        // Manage pending reviews prompt
-        const manageReviewsPrompt = createManageReviewsPrompt();
-        this.server.registerPrompt(
-            'manage_pending_reviews',
-            {
-                title: 'Manage Pending Reviews',
-                description: manageReviewsPrompt.description,
-                argsSchema: z.object({
-                                    // locationName: z.string().optional().describe('Specific location to check (optional)')
-                                })
-            },
-            async (args: any) => {
-                const prompt = await manageReviewsPrompt.handler();
-                return {
-                    description: 'Instructions to manage pending reviews using MCP resources',
-                    messages: [
-                        {
-                            role: 'user',
-                            content: {
-                                type: 'text',
-                                text: prompt
+        // This workflow requires post_reply. A read-only session cannot finish it.
+        if (!isGbpWriteBlocked()) {
+            const manageReviewsPrompt = createManageReviewsPrompt();
+            this.server.registerPrompt(
+                'manage_pending_reviews',
+                {
+                    title: 'Manage Pending Reviews',
+                    description: manageReviewsPrompt.description,
+                    argsSchema: z.object({
+                                        // locationName: z.string().optional().describe('Specific location to check (optional)')
+                                    })
+                },
+                async (args: any) => {
+                    const prompt = await manageReviewsPrompt.handler();
+                    return {
+                        description: 'Instructions to manage pending reviews using MCP resources',
+                        messages: [
+                            {
+                                role: 'user',
+                                content: {
+                                    type: 'text',
+                                    text: prompt
+                                }
                             }
-                        }
-                    ]
-                };
-            }
-        );
+                        ]
+                    };
+                }
+            );
+        }
 
         // Analyze review statistics prompt
         const analyzeReviewStatsPrompt = createAnalyzeReviewStatsPrompt();
